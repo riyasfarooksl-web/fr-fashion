@@ -104,4 +104,10 @@ $('shareImage').onclick=async()=>{const x=dailyData();$('shareChoices').classLis
 $('backup').onclick=()=>download(new Blob([JSON.stringify({app:'FR Fashion Shop Book',version:2,exported:new Date().toISOString(),records},null,2)],{type:'application/json'}),'FR-Fashion-backup-'+today()+'.json');$('restoreBtn').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text()),incoming=Array.isArray(obj)?obj:obj.records;if(!Array.isArray(incoming))throw Error('invalid');if(!confirm('Import this backup? Records will be added to this app without deleting the records already here. Duplicate entry IDs will be skipped.'))return;const existing=new Set(records.map(r=>r.id));const cleaned=incoming.map(r=>({...r,id:r.id||makeId(),date:r.date||today(),kind:r.kind==='expense'?'expense':'sale',amount:Number(r.amount)||0,desc:r.desc|| (r.kind==='expense'?'Expense':'Sale')}));const added=cleaned.filter(r=>!existing.has(r.id));records=records.concat(added);save();render();$('message').textContent=added.length+' backup record(s) imported. Existing records were kept.'}catch(e){alert('This backup file could not be read.')}ev.target.value=''};
 $('csv').onclick=()=>{const rows=[['Date','Time','Type','Description','Amount'],...records.map(r=>[r.date,formatEntryTime(r.created),r.kind,r.desc,r.amount])];const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'FR-Fashion-records.csv')};$('clearDay').onclick=()=>{const d=$('date').value||today();if(!confirm('Delete ALL sales and expenses for '+d+'? This cannot be undone unless you have a backup.'))return;records=records.filter(r=>r.date!==d);save();render()};
 $('date').value=today();$('month').value=monthNow();load();render();
+</script><script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js");
+  });
+}
 </script></body></html>
